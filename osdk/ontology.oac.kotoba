@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-6920-jpn-jicpa
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jicpaindustryrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-6920-jpn-jicpa")
+  (:iri-base "https://itonami.cloud/ns/jicpa-industry-rule-catalog#")
+
+  (class :jicpa-industry-rule-catalog/RegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:jicpa-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :jicpa-industry-rule-catalog/entityId)
+    (:required [:jicpa-industry-rule-catalog/entityId :jicpa-industry-rule-catalog/ruleCode :jicpa-industry-rule-catalog/ruleTitle :jicpa-industry-rule-catalog/ruleTitleRomaji :jicpa-industry-rule-catalog/effectiveDate :jicpa-industry-rule-catalog/revisionCount :jicpa-industry-rule-catalog/isCurrentlyEffective])
+    (:invariant "A RegulatoryRule must always be linked to at least one ComplianceObligation; a rule with zero obligations is invalid and must be flagged for")
+    (:meaning "governor"))
+
+  (class :jicpa-industry-rule-catalog/AuditStandard
+    (:extends [:kotoba/Resource])
+    (:implements [:jicpa-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :jicpa-industry-rule-catalog/entityId)
+    (:required [:jicpa-industry-rule-catalog/entityId :jicpa-industry-rule-catalog/standardCode :jicpa-industry-rule-catalog/standardTitle :jicpa-industry-rule-catalog/standardTitleRomaji :jicpa-industry-rule-catalog/issuanceDate :jicpa-industry-rule-catalog/scopeDescription :jicpa-industry-rule-catalog/isMandatory])
+    (:invariant "An AuditStandard must be issued by exactly one GovernanceBody; orphaned standards without an issuing body violate the taxonomy integrity con")
+    (:meaning "taxonomy"))
+
+  (class :jicpa-industry-rule-catalog/AssociationMember
+    (:extends [:kotoba/Resource])
+    (:implements [:jicpa-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :jicpa-industry-rule-catalog/entityId)
+    (:required [:jicpa-industry-rule-catalog/entityId :jicpa-industry-rule-catalog/memberName :jicpa-industry-rule-catalog/memberNameRomaji :jicpa-industry-rule-catalog/membershipType :jicpa-industry-rule-catalog/registrationDate :jicpa-industry-rule-catalog/isActive :jicpa-industry-rule-catalog/prefectureCode])
+    (:invariant "An AssociationMember must have at least one active ComplianceObligation; a member with no obligations is considered inactive and must be fla")
+    (:meaning "subject"))
+
+  (class :jicpa-industry-rule-catalog/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:jicpa-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :jicpa-industry-rule-catalog/entityId)
+    (:required [:jicpa-industry-rule-catalog/entityId :jicpa-industry-rule-catalog/obligationCode :jicpa-industry-rule-catalog/obligationDescription :jicpa-industry-rule-catalog/deadlineType :jicpa-industry-rule-catalog/severityLevel :jicpa-industry-rule-catalog/isEnforceable :jicpa-industry-rule-catalog/lastReviewDate])
+    (:invariant "An EnforcementRecord must reference exactly one AssociationMember; enforcement actions cannot exist in isolation without an attributed membe")
+    (:meaning "audit-ledger"))
+
+  (class :jicpa-industry-rule-catalog/GovernanceBody
+    (:extends [:kotoba/Resource])
+    (:implements [:jicpa-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :jicpa-industry-rule-catalog/entityId)
+    (:required [:jicpa-industry-rule-catalog/entityId :jicpa-industry-rule-catalog/bodyName :jicpa-industry-rule-catalog/bodyNameRomaji :jicpa-industry-rule-catalog/bodyType :jicpa-industry-rule-catalog/establishmentDate :jicpa-industry-rule-catalog/memberCount :jicpa-industry-rule-catalog/isActive])
+    (:invariant "A ComplianceObligation must derive from exactly one RegulatoryRule; obligations without a governing rule violate the DomainGovernedArtifact")
+    (:meaning "governed-artifact"))
+
+  (class :jicpa-industry-rule-catalog/EnforcementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:jicpa-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :jicpa-industry-rule-catalog/entityId)
+    (:required [:jicpa-industry-rule-catalog/entityId :jicpa-industry-rule-catalog/caseNumber :jicpa-industry-rule-catalog/violationType :jicpa-industry-rule-catalog/sanctionType :jicpa-industry-rule-catalog/decisionDate :jicpa-industry-rule-catalog/isAppealable :jicpa-industry-rule-catalog/appealStatus])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of disciplinary or enforcement action taken by JICPA against a member for rule non-compliance."))
+
+  (relation :jicpa-industry-rule-catalog/ruleGovernsObligation
+    (:from :jicpa-industry-rule-catalog/RegulatoryRule)
+    (:to :jicpa-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :jicpa-industry-rule-catalog/entityId))
+
+  (relation :jicpa-industry-rule-catalog/standardReferencedByRule
+    (:from :jicpa-industry-rule-catalog/AuditStandard)
+    (:to :jicpa-industry-rule-catalog/RegulatoryRule)
+    (:foreign-key :jicpa-industry-rule-catalog/entityId))
+
+  (relation :jicpa-industry-rule-catalog/memberSubjectToObligation
+    (:from :jicpa-industry-rule-catalog/AssociationMember)
+    (:to :jicpa-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :jicpa-industry-rule-catalog/entityId))
+
+  (relation :jicpa-industry-rule-catalog/governanceBodyIssuesStandard
+    (:from :jicpa-industry-rule-catalog/GovernanceBody)
+    (:to :jicpa-industry-rule-catalog/AuditStandard)
+    (:foreign-key :jicpa-industry-rule-catalog/entityId))
+
+  (relation :jicpa-industry-rule-catalog/enforcementAgainstMember
+    (:from :jicpa-industry-rule-catalog/EnforcementRecord)
+    (:to :jicpa-industry-rule-catalog/AssociationMember)
+    (:foreign-key :jicpa-industry-rule-catalog/entityId))
+
+  (action :jicpa-industry-rule-catalog/register-regulatory-rule
+    (:target :jicpa-industry-rule-catalog/RegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new JICPA self-regulatory rule into the catalog with metadata including rule code, effective date, and ISIC alignment."))
+
+  (action :jicpa-industry-rule-catalog/update-rule-status
+    (:target :jicpa-industry-rule-catalog/RegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the effective status of a regulatory rule to reflect whether it is currently in force or has been superseded."))
+
+  (action :jicpa-industry-rule-catalog/record-enforcement-action
+    (:target :jicpa-industry-rule-catalog/EnforcementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a disciplinary or enforcement action taken by JICPA against a member entity, including violation type and sanction details."))
+
+  (action :jicpa-industry-rule-catalog/activate-member-membership
+    (:target :jicpa-industry-rule-catalog/AssociationMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Set a member entity's membership status to active, confirming registration and current standing within JICPA."))
+
+  (action :jicpa-industry-rule-catalog/review-compliance-obligation
+    (:target :jicpa-industry-rule-catalog/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a compliance review against an obligation, updating the last review date and severity assessment."))
+
+)
