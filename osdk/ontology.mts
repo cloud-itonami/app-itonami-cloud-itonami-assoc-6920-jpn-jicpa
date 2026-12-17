@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,297 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objRegulatoryRule = defineObject({
-  apiName: "RegulatoryRule",
-  displayName: "Regulatory Rule",
-  pluralDisplayName: "Regulatory Rules",
-  description: "A self-regulatory rule or guideline issued by JICPA governing member conduct, audit practice, or professional standards.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc6920JpnJicpaSchemeEntry = defineObject({
+  apiName: "Assoc6920JpnJicpaSchemeEntry",
+  displayName: "ASSOC-6920-JPN-JICPA Scheme Entry",
+  pluralDisplayName: "ASSOC-6920-JPN-JICPA Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-6920-JPN-JICPA).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    ruleCode: str(),
-    ruleTitle: str(),
-    ruleTitleRomaji: str(),
-    effectiveDate: ts(),
-    revisionCount: int(),
-    isCurrentlyEffective: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAuditStandard = defineObject({
-  apiName: "AuditStandard",
-  displayName: "Audit Standard",
-  pluralDisplayName: "Audit Standards",
-  description: "An audit standard or assurance standard published by JICPA for certified public accountants performing audits.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6920JpnJicpaConceptNode = defineObject({
+  apiName: "Assoc6920JpnJicpaConceptNode",
+  displayName: "ASSOC-6920-JPN-JICPA Concept Node",
+  pluralDisplayName: "ASSOC-6920-JPN-JICPA Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    standardCode: str(),
-    standardTitle: str(),
-    standardTitleRomaji: str(),
-    issuanceDate: ts(),
-    scopeDescription: str(),
-    isMandatory: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAssociationMember = defineObject({
-  apiName: "AssociationMember",
-  displayName: "Association Member",
-  pluralDisplayName: "Association Members",
-  description: "A member entity of JICPA, including individual certified public accountants and corporate audit firms.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6920JpnJicpaCrosswalkEdge = defineObject({
+  apiName: "Assoc6920JpnJicpaCrosswalkEdge",
+  displayName: "ASSOC-6920-JPN-JICPA Crosswalk Edge",
+  pluralDisplayName: "ASSOC-6920-JPN-JICPA Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-6920-JPN-JICPA concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    memberName: str(),
-    memberNameRomaji: str(),
-    membershipType: str(),
-    registrationDate: ts(),
-    isActive: bool(),
-    prefectureCode: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceObligation = defineObject({
-  apiName: "ComplianceObligation",
-  displayName: "Compliance Obligation",
-  pluralDisplayName: "Compliance Obligations",
-  description: "A specific compliance obligation derived from a regulatory rule that members must fulfill.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6920JpnJicpaReceipt = defineObject({
+  apiName: "Assoc6920JpnJicpaReceipt",
+  displayName: "ASSOC-6920-JPN-JICPA Yataverse Receipt",
+  pluralDisplayName: "ASSOC-6920-JPN-JICPA Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-6920-JPN-JICPA.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    obligationCode: str(),
-    obligationDescription: str(),
-    deadlineType: str(),
-    severityLevel: int(),
-    isEnforceable: bool(),
-    lastReviewDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGovernanceBody = defineObject({
-  apiName: "GovernanceBody",
-  displayName: "Governance Body",
-  pluralDisplayName: "Governance Bodys",
-  description: "A governing or oversight body within JICPA responsible for rule-making, enforcement, or standards-setting.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    bodyName: str(),
-    bodyNameRomaji: str(),
-    bodyType: str(),
-    establishmentDate: ts(),
-    memberCount: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEnforcementRecord = defineObject({
-  apiName: "EnforcementRecord",
-  displayName: "Enforcement Record",
-  pluralDisplayName: "Enforcement Records",
-  description: "A record of disciplinary or enforcement action taken by JICPA against a member for rule non-compliance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    caseNumber: str(),
-    violationType: str(),
-    sanctionType: str(),
-    decisionDate: ts(),
-    isAppealable: bool(),
-    appealStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkRuleGovernsObligation = defineLink({
-  apiName: "ruleGovernsObligation",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRegulatoryRule,
+    object: objAssoc6920JpnJicpaSchemeEntry,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc6920JpnJicpaConceptNode,
     metadata: {
-      apiName: "governingRule",
-      displayName: "governingRule",
-      pluralDisplayName: "governingRule",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkStandardReferencedByRule = defineLink({
-  apiName: "standardReferencedByRule",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objAuditStandard,
+    object: objAssoc6920JpnJicpaConceptNode,
     metadata: {
-      apiName: "referencingRules",
-      displayName: "referencingRules",
-      pluralDisplayName: "referencingRules",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryRule,
+    object: objAssoc6920JpnJicpaCrosswalkEdge,
     metadata: {
-      apiName: "referencedStandard",
-      displayName: "referencedStandard",
-      pluralDisplayName: "referencedStandard",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkMemberSubjectToObligation = defineLink({
-  apiName: "memberSubjectToObligation",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objAssociationMember,
+    object: objAssoc6920JpnJicpaSchemeEntry,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc6920JpnJicpaReceipt,
     metadata: {
-      apiName: "subjectMember",
-      displayName: "subjectMember",
-      pluralDisplayName: "subjectMember",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkGovernanceBodyIssuesStandard = defineLink({
-  apiName: "governanceBodyIssuesStandard",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc6920JpnJicpaToRepositoryAnchor",
   one: {
-    object: objGovernanceBody,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "issuedStandards",
-      displayName: "issuedStandards",
-      pluralDisplayName: "issuedStandards",
+      apiName: "assoc6920JpnJicpaGovernedRecords",
+      displayName: "assoc6920JpnJicpaGovernedRecords",
+      pluralDisplayName: "assoc6920JpnJicpaGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditStandard,
+    object: objAssoc6920JpnJicpaSchemeEntry,
     metadata: {
-      apiName: "issuingBody",
-      displayName: "issuingBody",
-      pluralDisplayName: "issuingBody",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkEnforcementAgainstMember = defineLink({
-  apiName: "enforcementAgainstMember",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc6920JpnJicpaToCanonicalParent",
   one: {
-    object: objEnforcementRecord,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "affectedMembers",
-      displayName: "affectedMembers",
-      pluralDisplayName: "affectedMembers",
+      apiName: "assoc6920JpnJicpaSchemeItems",
+      displayName: "assoc6920JpnJicpaSchemeItems",
+      pluralDisplayName: "assoc6920JpnJicpaSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAssociationMember,
+    object: objAssoc6920JpnJicpaSchemeEntry,
     metadata: {
-      apiName: "enforcementRecord",
-      displayName: "enforcementRecord",
-      pluralDisplayName: "enforcementRecord",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterRegulatoryRule = defineCreateObjectAction({
-  objectType: objRegulatoryRule,
-  apiName: "register-regulatory-rule",
-  displayName: "Register Regulatory Rule",
-  description: "Register a new JICPA self-regulatory rule into the catalog with metadata including rule code, effective date, and ISIC alignment.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc6920JpnJicpaSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-6920-JPN-JICPA scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    ruleCode: reqStr(),
-    ruleTitle: reqStr(),
-    ruleTitleRomaji: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -328,17 +363,17 @@ export const actionRegisterRegulatoryRule = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateRuleStatus = defineCreateObjectAction({
-  objectType: objRegulatoryRule,
-  apiName: "update-rule-status",
-  displayName: "Update Rule Status",
-  description: "Update the effective status of a regulatory rule to reflect whether it is currently in force or has been superseded.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc6920JpnJicpaConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-6920-JPN-JICPA concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    ruleCode: reqStr(),
-    ruleTitle: reqStr(),
-    ruleTitleRomaji: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -347,55 +382,17 @@ export const actionUpdateRuleStatus = defineCreateObjectAction({
   },
 });
 
-export const actionRecordEnforcementAction = defineCreateObjectAction({
-  objectType: objEnforcementRecord,
-  apiName: "record-enforcement-action",
-  displayName: "Record Enforcement Action",
-  description: "Log a disciplinary or enforcement action taken by JICPA against a member entity, including violation type and sanction details.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc6920JpnJicpaCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-6920-JPN-JICPA.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    caseNumber: reqStr(),
-    violationType: reqStr(),
-    sanctionType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateMemberMembership = defineCreateObjectAction({
-  objectType: objAssociationMember,
-  apiName: "activate-member-membership",
-  displayName: "Activate Member Membership",
-  description: "Set a member entity's membership status to active, confirming registration and current standing within JICPA.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    memberName: reqStr(),
-    memberNameRomaji: reqStr(),
-    membershipType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionReviewComplianceObligation = defineCreateObjectAction({
-  objectType: objComplianceObligation,
-  apiName: "review-compliance-obligation",
-  displayName: "Review Compliance Obligation",
-  description: "Record a compliance review against an obligation, updating the last review date and severity assessment.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    obligationCode: reqStr(),
-    obligationDescription: reqStr(),
-    deadlineType: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
